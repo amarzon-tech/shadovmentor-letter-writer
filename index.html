@@ -25,7 +25,7 @@
 <main class="wrap">
   <section id="requestBanner" class="banner screen-only" role="region" aria-label="Review request" hidden>
     <p class="banner-title" id="bannerTitle"></p>
-    <p>Thank you for mentoring with us. We filled in what we know about the rotation. Check the details, rate a few areas, add your remarks, and the letter writes itself. Then print or save it as a PDF and email it to us and to the student.</p>
+    <p>Thank you for mentoring with us. We filled in what we know about the rotation. Check the details, choose the student's pronouns, rate a few areas, add your remarks, and the letter writes itself. Then print or save it as a PDF. Email it to yourself first to review, then send it to the student and to us.</p>
   </section>
 
   <section class="privacy screen-only" aria-label="Privacy">
@@ -35,6 +35,16 @@
   <div class="layout">
     <div class="form-col screen-only" id="form-col" tabindex="-1">
       <form id="form" autocomplete="off" novalidate>
+
+        <fieldset class="pronoun-box" id="pronounBox">
+          <legend>Student's pronouns <span class="req">required</span></legend>
+          <div class="pills pron-pills" role="radiogroup" aria-labelledby="pronounBox" aria-required="true">
+            <label class="pill"><input type="radio" name="pronouns" value="he"><span>He/him</span></label>
+            <label class="pill"><input type="radio" name="pronouns" value="she"><span>She/her</span></label>
+            <label class="pill"><input type="radio" name="pronouns" value="they"><span>They/them</span></label>
+          </div>
+          <p class="pron-msg" id="pronMsg">Please choose the student's pronouns. The letter uses them in every sentence.</p>
+        </fieldset>
 
         <fieldset>
           <legend>1. About you</legend>
@@ -53,14 +63,6 @@
           <div class="grid2">
             <div class="field"><label for="studentName">Student name <span class="req">required</span></label><input id="studentName" type="text"></div>
             <div class="field"><label for="studentEmail">Student email</label><input id="studentEmail" type="email"></div>
-          </div>
-          <div class="field">
-            <span class="lbl" id="pron-l">Pronouns, so the grammar is right</span>
-            <div class="pills" role="radiogroup" aria-labelledby="pron-l">
-              <label class="pill"><input type="radio" name="pronouns" value="she"><span>she / her</span></label>
-              <label class="pill"><input type="radio" name="pronouns" value="he"><span>he / him</span></label>
-              <label class="pill"><input type="radio" name="pronouns" value="they" checked><span>they / them</span></label>
-            </div>
           </div>
         </fieldset>
 
@@ -111,6 +113,10 @@
           <div class="field"><label for="rem1">Remark 1 <span class="req">required</span></label><textarea id="rem1" rows="3" placeholder="e.g. She asked to sit in on dialysis rounds on her own time and came back with questions I had to look up."></textarea></div>
           <div class="field"><label for="rem2">Remark 2 <span class="req">required</span></label><textarea id="rem2" rows="3" placeholder="e.g. Patients with kidney disease are often anxious, and he was good at sitting with them instead of rushing."></textarea></div>
           <div class="field"><label for="rem3">Remark 3 <span class="opt">optional</span></label><textarea id="rem3" rows="2"></textarea></div>
+          <div class="pron-warn" id="pronWarn" role="status" aria-live="polite" hidden>
+            <p id="pronWarnText"></p>
+            <button type="button" class="btn" id="fixPron">Fix pronouns in my remarks</button>
+          </div>
           <details class="more">
             <summary>Optional details that make a letter stronger</summary>
             <div class="field"><label for="moment">One moment that stood out</label><textarea id="moment" rows="2" placeholder="A specific scene, in a sentence or two."></textarea></div>
@@ -122,7 +128,26 @@
         </fieldset>
 
         <fieldset>
-          <legend>8. Printing</legend>
+          <legend>8. Signature</legend>
+          <div class="pills wrap-pills" role="radiogroup" aria-label="Signature">
+            <label class="pill"><input type="radio" name="sigMode" value="none" checked><span>Sign by hand after printing</span></label>
+            <label class="pill"><input type="radio" name="sigMode" value="typed"><span>Type my signature</span></label>
+            <label class="pill"><input type="radio" name="sigMode" value="drawn"><span>Draw my signature</span></label>
+          </div>
+          <div id="typedSigBox" hidden>
+            <div class="field"><label for="typedSig">Signature text</label><input id="typedSig" type="text" placeholder="Your name as you sign it"></div>
+            <div class="sig-sample" id="typedSample" aria-hidden="true"></div>
+          </div>
+          <div id="drawnSigBox" hidden>
+            <p class="hint">Sign in the box with your mouse, finger or stylus.</p>
+            <canvas id="sigPad" class="sig-pad" width="600" height="200" aria-label="Signature pad"></canvas>
+            <div class="btnrow"><button type="button" class="btn ghost" id="clearSig">Clear signature</button></div>
+          </div>
+          <p class="hint">A typed or drawn signature stays in this browser only. It is never put in the link.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>9. Printing</legend>
           <div class="pills wrap-pills" role="radiogroup" aria-label="Print layout">
             <label class="pill"><input type="radio" name="layout" value="sm" checked><span>ShadovMentor letterhead</span></label>
             <label class="pill"><input type="radio" name="layout" value="own"><span>My own letterhead</span></label>
@@ -157,9 +182,15 @@
           <button type="button" class="btn primary" id="printSm">Print / Save as PDF: ShadovMentor letterhead</button>
           <button type="button" class="btn primary alt" id="printOwn">Print / Save as PDF: my letterhead</button>
         </div>
-        <div class="btnrow">
-          <button type="button" class="btn" id="mailBtn">Email to ShadovMentor and student</button>
-          <button type="button" class="btn ghost" id="regen" hidden>Regenerate from the form (replaces my edits)</button>
+        <p class="tip" id="printTip"><strong>Before saving:</strong> in the print dialog, turn off "Headers and footers" so the web address, date and page numbers are not printed on the letter.</p>
+        <div class="send-steps">
+          <p class="step-title">Send the letter</p>
+          <div class="btnrow">
+            <button type="button" class="btn primary" id="mailMe">1. Email the letter to myself first</button>
+            <button type="button" class="btn" id="mailBtn">2. Send to the student and ShadovMentor</button>
+            <button type="button" class="btn ghost" id="regen" hidden>Regenerate from the form (replaces my edits)</button>
+          </div>
+          <p class="hint" id="sendHint">Step 1 sends the letter text to your own email so you can review it. Step 2 opens an email to the student and admin@shadovmentor.com.</p>
         </div>
         <p class="hint">Browsers cannot attach files automatically. Save the letter as a PDF first (choose "Save as PDF" in the print window), then attach it to the email that opens. Statements drawn from your ratings are general; edit anything that does not match what you saw.</p>
       </div>
@@ -181,6 +212,10 @@
           <div class="re" id="pRe"></div>
           <div class="body" id="letterBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Letter text, editable" spellcheck="true"></div>
           <div class="sig" id="sig"></div>
+          <div class="need-pron" id="needPron" hidden>
+            <p><strong>Choose the student's pronouns</strong></p>
+            <p>Pick He/him, She/her or They/them at the top of the form. The letter will appear here.</p>
+          </div>
           <footer class="lh-foot">Mentor letter issued through the ShadovMentor program</footer>
         </article>
       </div>

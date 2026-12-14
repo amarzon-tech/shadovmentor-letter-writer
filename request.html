@@ -39,8 +39,15 @@
         <legend>Student</legend>
         <div class="field"><label for="studentName">Student name</label><input id="studentName" type="text"></div>
         <div class="field"><label for="studentEmail">Student email</label><input id="studentEmail" type="email"></div>
-        <div class="field"><label for="pronouns">Pronouns</label>
-          <select id="pronouns"><option value="">Not sure (they / them)</option><option value="she">she / her</option><option value="he">he / him</option><option value="they">they / them</option></select></div>
+        <div class="field" id="pronField">
+          <span class="lbl" id="pron-l">Student's pronouns <span class="req">required</span></span>
+          <div class="pills pron-pills" role="radiogroup" aria-labelledby="pron-l" aria-required="true">
+            <label class="pill"><input type="radio" name="pronouns" value="he"><span>He/him</span></label>
+            <label class="pill"><input type="radio" name="pronouns" value="she"><span>She/her</span></label>
+            <label class="pill"><input type="radio" name="pronouns" value="they"><span>They/them</span></label>
+          </div>
+          <p class="pron-msg" id="pronMsg">Choose the student's pronouns. The mentor's link will carry them, so the letter uses the right words.</p>
+        </div>
       </fieldset>
       <fieldset class="card">
         <legend>Rotation</legend>

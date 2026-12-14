@@ -115,3 +115,48 @@ details.more summary{cursor:pointer;font-weight:600;color:var(--navy)}
   .page{transform:none!important;box-shadow:none!important;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}
   .body:focus-visible{outline:none}
 }
+
+/* Pronouns (required, inline at the top) */
+.pronoun-box{border-left:6px solid var(--navy)!important}
+.pron-pills .pill span{min-width:6rem;font-size:1rem;padding:.55rem 1.1rem}
+.pron-msg{font-size:.86rem;color:var(--mut);margin:.45rem 0 0}
+.pronoun-box.missing,.field.missing{border-color:#c2410c!important;background:#fff7ed}
+.pronoun-box.missing .pron-msg,.field.missing .pron-msg{color:#9a3412;font-weight:600}
+.pronoun-box.shake{animation:shake .5s}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.pron-warn{background:#fff7e0;border:1px solid #f0c36d;border-left:5px solid #d99000;border-radius:8px;padding:.6rem .8rem;margin:.6rem 0}
+.pron-warn p{margin:0 0 .5rem;font-size:.9rem;color:#6b4200}
+.btn.is-disabled,.is-disabled .btn,.btnrow .is-disabled{opacity:.55}
+.is-disabled input.out,.is-disabled textarea.out{background:#f1f2f5}
+
+/* Signature */
+@font-face{font-family:"SM Signature";src:url("../fonts/Sacramento-Regular.ttf") format("truetype");font-display:swap}
+.sig-sample{font-family:"SM Signature","Segoe Script","Brush Script MT",cursive;font-size:30px;color:#14213d;padding:.2rem .4rem;min-height:2.4rem}
+.sig-pad{display:block;width:100%;max-width:600px;border:1.5px dashed #9aa4b5;border-radius:8px;background:#fff;touch-action:none;cursor:crosshair}
+.sig .sig-img{display:block;max-height:.62in;max-width:2.8in;margin:.04in 0 .02in}
+.sig .sig-typed{font-family:"SM Signature","Segoe Script","Brush Script MT",cursive;font-size:27pt;line-height:1.15;color:#14213d;margin:.02in 0 0;padding:.06in 0 0}
+.sig .sig-note{font-family:system-ui,Arial,sans-serif;font-size:7.5pt;color:var(--mut);margin-top:.02in}
+.need-pron{position:absolute;left:1in;right:1in;top:2.3in;text-align:center;border:2px dashed #c2410c;border-radius:10px;padding:.4in .3in;color:#7c2d12;background:#fff7ed;font-family:system-ui,Arial,sans-serif}
+.need-pron p{margin:.2rem 0}
+.page.blocked .body,.page.blocked .re{visibility:hidden}
+
+/* Dictation */
+.label-row{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.2rem}
+.label-row label{margin-bottom:0}
+.mic{font:inherit;font-size:.82rem;font-weight:600;display:inline-flex;align-items:center;gap:.3rem;padding:.35rem .7rem;min-height:36px;border-radius:999px;border:1px solid #9aa4b5;background:#fff;color:var(--navy);cursor:pointer;white-space:nowrap}
+.mic.recording{background:#b91c1c;border-color:#b91c1c;color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 5px rgba(185,28,28,.25)}}
+.dictate-hint{font-style:italic}
+
+.tip{background:#eef4ff;border:1px solid #c7d7f5;border-radius:8px;padding:.5rem .7rem;color:#1e3a6e;font-size:.86rem;margin:.5rem 0}
+.send-steps{border-top:1px solid var(--line);margin-top:.6rem;padding-top:.4rem}
+.step-title{font-weight:700;color:var(--navy);margin:.2rem 0}
+
+@media print{
+  @page{size:Letter;margin:0}
+  .page{height:10.9in!important;max-height:10.9in!important;overflow:hidden!important;break-inside:avoid;page-break-inside:avoid;break-after:avoid;page-break-after:avoid}
+  .page-wrap,.preview-col,.layout,.wrap{overflow:visible!important;height:auto!important}
+  .need-pron{display:none!important}
+  .page.blocked .body,.page.blocked .re{visibility:visible}
+}
+.page.blocked .sig{visibility:hidden}

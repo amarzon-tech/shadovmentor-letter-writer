@@ -8,18 +8,19 @@ Staff request page: https://amarzon-tech.github.io/shadovmentor-letter-writer/re
 ## How a mentor uses it
 
 1. Open the letter form (or the personal link ShadovMentor sent, which fills in the student and rotation).
-2. Check the mentor, student and rotation details. Pick the student's pronouns so the grammar is right.
+2. Check the mentor, student and rotation details. Choose the student's pronouns (He/him, She/her, They/them) at the top of the form. This is required: the letter is not shown, printed or emailed until one is chosen. If your remarks use pronouns from a different set, a note offers "Fix pronouns in my remarks".
 3. Rate the areas on a 1 to 5 scale (Needs improvement, Fair, Good, Very good, Outstanding). Mark anything you did not see as "Not observed", or add your own indicators.
-4. Pick an overall recommendation level and write two remarks (a third is optional). The optional section asks for one moment that stood out, how the student compares with others you have supervised, and where the student would thrive. Use them when you can. They are what make a letter effective.
+4. Pick an overall recommendation level and write two remarks (a third is optional). Each remark and the optional detail fields has a Dictate button where the browser supports speech recognition (Chrome, Safari); otherwise you can use the mic on your phone keyboard. The optional section asks for one moment that stood out, how the student compares with others you have supervised, and where the student would thrive. Use them when you can. They are what make a letter effective.
 5. Read the live preview and edit the wording directly if you like.
-6. Click **Print / Save as PDF** for the ShadovMentor letterhead or your own letterhead (adjustable blank top margin and optional logo). Choose "Save as PDF" in the print window.
-7. Click **Email to ShadovMentor and student**. It opens a prefilled email to admin@shadovmentor.com and the student. Browsers cannot attach files automatically, so attach the saved PDF yourself.
+6. Optionally add a signature: none (sign by hand after printing), typed (shown in a script font) or drawn (mouse, finger or stylus). A typed or drawn signature appears above your printed name with the note "Electronic signature of <name>, <date>". It stays in the browser and is never put in the link.
+7. Click **Print / Save as PDF** for the ShadovMentor letterhead or your own letterhead (adjustable blank top margin and optional logo). Choose "Save as PDF" in the print window, and turn off "Headers and footers" so the web address, date and page numbers are not printed.
+8. Click **1. Email the letter to myself first**. It opens a prefilled email to your own address with the letter text, so you can review it. Then click **2. Send to the student and ShadovMentor**, which opens a prefilled email to the student and admin@shadovmentor.com. Browsers cannot attach files automatically, so attach the saved PDF yourself.
 
 ## For ShadovMentor staff: review requests
 
 Open request.html, fill in the mentor, student and rotation, and the page builds:
 
-- a personal link that opens the letter form with those details filled in and a banner asking for the review,
+- a personal link that opens the letter form with those details filled in and a banner asking for the review (the student's pronouns are required, and the link, email and text are only built once they are chosen),
 - an email (subject and body) with a copy button and an "Open in email" button addressed to the mentor,
 - a text message with a copy button and an "Open in Messages" button (an sms: link that works on phones).
 
@@ -52,6 +53,8 @@ Statements that come from the ratings are general. The mentor should read the le
 - js/common.js: request link encoding and parsing
 - request.html, js/request.js: the staff page
 - img/logo.png: the ShadovMentor mark
+- fonts/Sacramento-Regular.ttf: script font for typed signatures (SIL Open Font License, see fonts/OFL.txt)
+- tests/pronouns.cjs: pronoun consistency and remark pronoun check/fix tests (node tests/pronouns.cjs)
 
 ## Hosting
 

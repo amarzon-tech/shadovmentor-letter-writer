@@ -142,7 +142,9 @@
     var o = {};
     ['mentorName','mentorCredentials','mentorSpecialty','hospital','mentorEmail','mentorPhone','studentName','studentEmail',
      'rotationSpecialty','startDate','endDate','addressee','moment','comparison','thrive','rem1','rem2','rem3'].forEach(function (k) { o[k] = String(st[k] == null ? '' : st[k]).trim(); });
-    o.pronouns = PRON[st.pronouns] ? st.pronouns : 'they';
+    // Never silently fall back to "they": the form requires a choice before showing the letter.
+    o.pronouns = PRON[st.pronouns] ? st.pronouns : '';
+    o.pronounsChosen = !!o.pronouns;
     o.rotationType = ['shadowing', 'observership', 'clinical rotation'].indexOf(st.rotationType) >= 0 ? st.rotationType : 'shadowing';
     o.purpose = TARGET[st.purpose] ? st.purpose : 'general';
     o.handsOn = !!st.handsOn;
@@ -281,14 +283,21 @@
   function generate(state) {
     var o = normalize(state);
     var first = (o.studentName.replace(/^(mr|ms|mrs|miss|mx|dr)\.?\s+/i, '').split(/\s+/)[0]) || '[student]';
-    var tok = tokens(first, PRON[o.pronouns]);
+    var tok = tokens(first, PRON[o.pronouns || 'they']);
     var seed = [o.studentName, o.mentorName, o.startDate, o.purpose, o.rotationType].join('|').toLowerCase();
     var paras, wc;
     [3, 2, 1].some(function (n) {
       paras = build(o, seed, tok, n); wc = wordCount(paras);
       return wc <= 400;
     });
+    // Verb agreement when the student's name is the subject: "Jordan was", never "Jordan were",
+    // even when the student uses they/them.
+    var nameRe = new RegExp('\\b(' + first.replace(/[.*+?^${}()|[\]\\]/g, '\$&') + ')((?: (?:also|always|never|often|usually))?) (were|are|have)\\b', 'g');
+    var sing = { were: 'was', are: 'is', have: 'has' };
+    paras = paras.map(function (t) { return t.replace(nameRe, function (m, n, adv, v) { return n + (adv || '') + ' ' + sing[v]; }); });
+
     var notes = [];
+    if (!o.pronounsChosen) notes.push('Choose the student\'s pronouns.');
     if (!o.levelChosen) notes.push('Choose an overall recommendation level.');
     var rated = AREAS.filter(function (a) { return typeof o.ratings[a.id] === 'number'; }).length + o.custom.filter(function (c) { return typeof c.score === 'number'; }).length;
     if (rated < 2) notes.push('Rate at least two areas.');
@@ -304,6 +313,144 @@
     };
   }
 
-  root.LetterGen = { generate: generate, AREAS: AREAS, LABELS: LABELS, LEVELS: LEVELS, tidy: tidy, longDate: longDate, salutation: salutation, wordCount: wordCount };
+  // ---- Pronoun check for the mentor's own remarks ----
+  // Finds pronouns from a set other than the chosen one, and can swap them to the chosen set.
+  var PWORDS = {
+    he: 'subj', him: 'obj', his: 'poss', himself: 'self',
+    she: 'subj', her: 'her', hers: 'posspro', herself: 'self',
+    they: 'subj', them: 'obj', their: 'poss', theirs: 'posspro', themselves: 'self', themself: 'self'
+  };
+  var SETOF = { he: 'he', him: 'he', his: 'he', himself: 'he', she: 'she', her: 'she', hers: 'she', herself: 'she',
+    they: 'they', them: 'they', their: 'they', theirs: 'they', themselves: 'they', themself: 'they' };
+  var FORM = {
+    he:   { subj: 'he',   obj: 'him',  poss: 'his',   posspro: 'his',    self: 'himself' },
+    she:  { subj: 'she',  obj: 'her',  poss: 'her',   posspro: 'hers',   self: 'herself' },
+    they: { subj: 'they', obj: 'them', poss: 'their', posspro: 'theirs', self: 'themselves' }
+  };
+  // Words that can follow an object "her" ("with her in clinic", "asked her to stay", "her, and").
+  var AFTER_OBJ = /^(?:$|[,.;:!?)]|and|or|but|to|in|on|at|for|with|about|as|than|that|when|while|because|if|so|again|well|too|around|through|during|before|after|from|by|of|into|over|up|down|out|off|along|beside|closely|carefully|the way|a lot|every|each|all|both|once|twice)$/i;
+  var PLURAL_CUES = /\b(patients|people|staff|nurses|families|family|doctors|physicians|colleagues|students|others|assistants|teams?|residents|everyone|parents|kids|children|members|providers|clinicians|them all)\b/i;
+
+  // Words ending in s that are not present-tense verbs.
+  var STOPVERB = /^(?:as|is|his|this|was|has|us|plus|yes|always|perhaps|sometimes|thus|less|across|towards|besides|whereas|its|ours|theirs|hers|news|series|previous|various|serious|obvious|nervous|gas|bus|class|glass|miss|stress|success|process|business|unless|guess|dress|address|express|press)$/;
+
+  // Words that can follow a subject pronoun but are not present-tense verbs.
+  var NOTVERB = /^(?:also|always|never|often|usually|really|very|then|will|would|can|could|should|may|might|must|not|both|each|all|too|still|quickly|clearly|the|a|an|in|on|at|to|of|and|but|or|who|that|which|once|sometimes|seldom|rarely|soon|later|even|just|only|again|almost|quite|rather|maybe|already|yet|now|here|there|so|as|for|with|from|by|about|his|her|their|its|him|them|it|this|these|those|one|two|three|much|many|more|most|well|hard|early|late|first|next|easily|readily|kindly|politely|consistently|frequently|regularly|constantly|repeatedly|truly|genuinely|did|had|went|came|took|made|said|saw|asked|showed|were)$/;
+
+  var COORD_VERBS = /^(?:go|ask|stay|work|show|come|learn|listen|follow|take|make|bring|keep|help|pay|speak|write|read|talk|treat|handle|present|explain|notice|remember|prepare|arrive|leave|sit|stand|wait|try|study|carry|seek|see|know|think|want|need|like|enjoy|understand|answer|check|finish|start|begin|continue|return|join|share|offer|volunteer|observe|watch|look|find|give|get|put|tell|say|spend|use|lead|manage|support|respect|care|attend|review|research|practice|practise|apply|adapt|improve|grow|engage|interact|communicate|respond|react|focus|participate|contribute|assist|anticipate|recall|retain|grasp|absorb)$/;
+
+  function sentencesOf(text)
+
+ { return String(text || '').split(/(?<=[.!?;])\s+/); }
+
+  // Returns [{word, index, set}] of pronouns that do not match the chosen set.
+  function findPronounMismatches(text, chosen) {
+    var out = [];
+    if (!PRON[chosen]) return out;
+    var t = String(text || '');
+    var re = /\b(he|him|his|himself|she|her|hers|herself|they|them|their|theirs|themselves|themself)\b/gi;
+    var m;
+    while ((m = re.exec(t))) {
+      var w = m[1].toLowerCase(), set = SETOF[w];
+      if (set === chosen) continue;
+      // "they/them/their" often means patients or staff, not the student. Skip it when a plural
+      // group earlier in the same sentence is the likely reference ("patients ... sitting with them").
+      if (set === 'they') {
+        var before = t.slice(0, m.index), start = Math.max(before.lastIndexOf('.'), before.lastIndexOf('!'), before.lastIndexOf('?'), before.lastIndexOf(';')) + 1;
+        if (PLURAL_CUES.test(t.slice(start, m.index))) continue;
+      }
+      out.push({ word: m[1], index: m.index, set: set });
+    }
+    return out;
+  }
+
+  function matchCase(src, rep) {
+    if (src === src.toUpperCase() && src.length > 1) return rep.toUpperCase();
+    if (src.charAt(0) === src.charAt(0).toUpperCase()) return rep.charAt(0).toUpperCase() + rep.slice(1);
+    return rep;
+  }
+
+  function swapPronouns(text, chosen) {
+    if (!PRON[chosen]) return String(text || '');
+    var t = String(text || '');
+    var flags = findPronounMismatches(t, chosen);
+    if (!flags.length) return t;
+    var idx = {}; flags.forEach(function (f) { idx[f.index] = true; });
+    var subjSwapped = false;
+    var re = /\b(he|him|his|himself|she|her|hers|herself|they|them|their|theirs|themselves|themself)\b/gi;
+    var res = '', last = 0, m;
+    while ((m = re.exec(t))) {
+      if (!idx[m.index]) continue;
+      var w = m[1].toLowerCase(), role = PWORDS[w];
+      var after = t.slice(m.index + m[1].length);
+      if (role === 'her') {
+        var next = (after.match(/^\s*([^\s]*)/) || [])[1] || '';
+        var prevWord = ((t.slice(0, m.index).match(/([A-Za-z']+)\s*$/) || [])[1] || '').toLowerCase();
+        var possessive = !AFTER_OBJ.test(next.replace(/[,.;:!?)]+$/, '') || next) && !!next;
+        if (/^(it|that|this)$/.test(prevWord) && /^(was|is)\b/.test(prevWord) === false) { /* "it was her" handled below */ }
+        if (/^(was|is|be)$/.test(prevWord)) possessive = 'pro';
+        role = possessive === 'pro' ? 'posspro' : possessive ? 'poss' : 'obj';
+      }
+      if (w === 'his') {
+        var nx = (after.match(/^\s*([^\s]*)/) || [])[1] || '';
+        if (!nx || /^[,.;:!?)]/.test(nx)) role = 'posspro';
+      }
+      if (w === 'their') {
+        var nx2 = (after.match(/^\s*([^\s]*)/) || [])[1] || '';
+        if (!nx2 || /^[,.;:!?)]/.test(nx2)) role = 'posspro';
+      }
+      var rep = matchCase(m[1], FORM[chosen][role]);
+      res += t.slice(last, m.index) + rep;
+      last = m.index + m[1].length;
+      // Verb agreement right after a swapped subject pronoun: "she were" -> "they were", "they was" -> "he was".
+      if (role === 'subj') {
+        subjSwapped = true;
+        var vm = /^(\s+(?:also |always |never |often |usually )?)([A-Za-z]+(?:'[a-z]+)?)\b/i.exec(t.slice(last));
+        if (vm) {
+          var v = vm[2], lv = v.toLowerCase(), nv = null;
+          var base = { was: 'were', is: 'are', has: 'have', does: 'do', "wasn't": "weren't", "isn't": "aren't", "hasn't": "haven't", "doesn't": "don't" };
+          if (chosen === 'they') {
+            if (base[lv]) nv = base[lv];
+            else if (/^[a-z]+ies$/.test(lv) && !STOPVERB.test(lv)) nv = lv.slice(0, -3) + 'y';
+            else if (/(s|sh|ch|x|z|o)es$/.test(lv) && !STOPVERB.test(lv)) nv = lv.slice(0, -2);
+            else if (/[a-z]s$/.test(lv) && !/(ss|us|is)$/.test(lv) && !STOPVERB.test(lv)) nv = lv.slice(0, -1);
+          } else {
+            var rev = { were: 'was', are: 'is', have: 'has', do: 'does', "weren't": "wasn't", "aren't": "isn't", "haven't": "hasn't", "don't": "doesn't" };
+            if (rev[lv]) nv = rev[lv];
+            else if (/^[a-z]+$/.test(lv) && lv.length > 2 && !/(s|ed|ing)$/.test(lv) && !STOPVERB.test(lv) && !NOTVERB.test(lv)) {
+              nv = /(sh|ch|x|z|o)$/.test(lv) ? lv + 'es' : /[^aeiou]y$/.test(lv) ? lv.slice(0, -1) + 'ies' : lv + 's';
+            }
+          }
+          if (nv) {
+            if (v.charAt(0) === v.charAt(0).toUpperCase()) nv = nv.charAt(0).toUpperCase() + nv.slice(1);
+            res += vm[1] + nv; last += vm[1].length + v.length;
+          }
+        }
+      }
+    }
+    res += t.slice(last);
+    // A second verb sharing the swapped subject: "He asks ... and has" -> "They ask ... and have".
+    if (chosen === 'they' && subjSwapped) {
+      res = res.replace(/\b(and|but|then) (has|is|was|does)\b/g, function (m0, c, v) { return c + ' ' + { has: 'have', is: 'are', was: 'were', does: 'do' }[v]; });
+    } else if (chosen !== 'they' && subjSwapped) {
+      res = res.replace(/\b(and|but|then) ([a-z]+)\b/g, function (m0, c, v) {
+        var rev = { have: 'has', are: 'is', were: 'was', do: 'does' };
+        if (rev[v]) return c + ' ' + rev[v];
+        if (v.length > 1 && !/(s|ed|ing)$/.test(v) && !STOPVERB.test(v) && !NOTVERB.test(v) && COORD_VERBS.test(v)) {
+          return c + ' ' + (/(sh|ch|x|z|o)$/.test(v) ? v + 'es' : /[^aeiou]y$/.test(v) ? v.slice(0, -1) + 'ies' : v + 's');
+        }
+        return m0;
+      });
+    }
+    if (chosen !== 'they' && subjSwapped) {
+      res = res.replace(/\b(he|she) ((?:also |always |never |often |usually )?)([a-z]+)\b/gi, function (m0, pr, adv, v) {
+        if (COORD_VERBS.test(v) && !/(s|ed|ing)$/.test(v)) return pr + ' ' + adv + (/(sh|ch|x|z|o)$/.test(v) ? v + 'es' : /[^aeiou]y$/.test(v) ? v.slice(0, -1) + 'ies' : v + 's');
+        return m0;
+      });
+    }
+    return res;
+  }
+
+  root.LetterGen = { generate: generate, findPronounMismatches: findPronounMismatches, swapPronouns: swapPronouns, AREAS: AREAS, LABELS: LABELS, LEVELS: LEVELS, tidy: tidy, longDate: longDate, salutation: salutation, wordCount: wordCount };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.LetterGen;
 })(typeof window !== 'undefined' ? window : globalThis);
