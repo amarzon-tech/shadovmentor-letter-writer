@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Request a mentor review | ShadovMentor staff</title>
+<link rel="icon" href="img/logo.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the form</a>
+<header class="site">
+  <div class="site-in">
+    <img src="img/logo.png" alt="" width="44" height="44">
+    <div>
+      <div class="wordmark"><span>Shadov</span><span class="g">Mentor</span></div>
+      <h1>Request an end-of-rotation review (staff)</h1>
+    </div>
+  </div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+  <section class="privacy">
+    <strong>Staff page.</strong> Fill in the rotation, and this page builds a personal link for the mentor plus a ready-to-send email and text. The details are packed into the link after a # sign, which browsers never send to a server. Nothing is stored here. Send ShadovMentor email from admin@shadovmentor.com.
+  </section>
+  <div class="two">
+    <form id="rf" autocomplete="off" novalidate>
+      <fieldset class="card">
+        <legend>Mentor</legend>
+        <div class="field"><label for="mentorName">Mentor name</label><input id="mentorName" type="text" placeholder="Dr. Alex Morgan"></div>
+        <div class="field"><label for="mentorEmail">Mentor email</label><input id="mentorEmail" type="email"></div>
+        <div class="field"><label for="mentorPhone">Mentor mobile (for the text)</label><input id="mentorPhone" type="tel"></div>
+        <div class="grid2">
+          <div class="field"><label for="mentorSpecialty">Specialty</label><input id="mentorSpecialty" type="text"></div>
+          <div class="field"><label for="hospital">Hospital or practice</label><input id="hospital" type="text"></div>
+        </div>
+      </fieldset>
+      <fieldset class="card">
+        <legend>Student</legend>
+        <div class="field"><label for="studentName">Student name</label><input id="studentName" type="text"></div>
+        <div class="field"><label for="studentEmail">Student email</label><input id="studentEmail" type="email"></div>
+        <div class="field"><label for="pronouns">Pronouns</label>
+          <select id="pronouns"><option value="">Not sure (they / them)</option><option value="she">she / her</option><option value="he">he / him</option><option value="they">they / them</option></select></div>
+      </fieldset>
+      <fieldset class="card">
+        <legend>Rotation</legend>
+        <div class="grid2">
+          <div class="field"><label for="rotationType">Type</label>
+            <select id="rotationType"><option value="shadowing">Shadowing</option><option value="observership" selected>Observership</option><option value="clinical rotation">Clinical rotation</option></select></div>
+          <div class="field"><label for="rotationSpecialty">Specialty</label><input id="rotationSpecialty" type="text"></div>
+          <div class="field"><label for="startDate">Start date</label><input id="startDate" type="date"></div>
+          <div class="field"><label for="endDate">End date</label><input id="endDate" type="date"></div>
+          <div class="field"><label for="hours">Approximate hours</label><input id="hours" type="number" min="1"></div>
+          <div class="field"><label for="sender">Message signed by</label><input id="sender" type="text" value="The ShadovMentor team"></div>
+        </div>
+        <details class="more"><summary>Advanced</summary>
+          <div class="field"><label for="baseUrl">Letter form address</label><input id="baseUrl" type="text"></div>
+        </details>
+      </fieldset>
+      <div class="actions"><button type="button" class="btn ghost" id="example">Fill an example</button><button type="button" class="btn ghost" id="reset">Clear</button></div>
+    </form>
+
+    <div>
+      <section class="card">
+        <h2>1. The mentor's link</h2>
+        <input class="out" id="link" type="text" readonly aria-label="Mentor link">
+        <div class="btnrow">
+          <button type="button" class="btn" data-copy="link">Copy link</button>
+          <a class="btn" id="openLink" href="#" target="_blank" rel="noopener">Open it to test</a>
+          <span class="copied" role="status" aria-live="polite"></span>
+        </div>
+        <p class="hint">Opens the letter form with the student and rotation filled in and a banner asking for the review.</p>
+      </section>
+      <section class="card">
+        <h2>2. Email</h2>
+        <label for="subject">Subject</label>
+        <input class="out" id="subject" type="text">
+        <label for="emailBody" style="margin-top:.6rem">Message</label>
+        <textarea class="out" id="emailBody" rows="16"></textarea>
+        <div class="btnrow">
+          <button type="button" class="btn" data-copy="subject">Copy subject</button>
+          <button type="button" class="btn" data-copy="emailBody">Copy message</button>
+          <a class="btn primary" id="mailLink" href="#">Open in email</a>
+          <span class="copied" role="status" aria-live="polite"></span>
+        </div>
+        <p class="hint">"Open in email" fills the mentor's address, subject and message in your mail app. Check that it sends from admin@shadovmentor.com.</p>
+      </section>
+      <section class="card">
+        <h2>3. Text message</h2>
+        <textarea class="out" id="smsBody" rows="6" aria-label="Text message"></textarea>
+        <div class="btnrow">
+          <button type="button" class="btn" data-copy="smsBody">Copy text</button>
+          <a class="btn primary alt" id="smsLink" href="#">Open in Messages</a>
+          <span class="copied" role="status" aria-live="polite"></span>
+        </div>
+        <p class="hint" id="smsHint">Works on phones. On a computer, copy the text instead.</p>
+      </section>
+    </div>
+  </div>
+</main>
+<footer class="site-foot"><p><a href="index.html">Back to the letter writer</a></p></footer>
+<script src="js/common.js"></script>
+<script src="js/request.js"></script>
+</body>
+</html>

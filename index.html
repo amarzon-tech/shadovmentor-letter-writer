@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="End-of-rotation letter writer for ShadovMentor mentors. Runs entirely in your browser.">
+<title>Mentor letter writer | ShadovMentor</title>
+<link rel="icon" href="img/logo.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip screen-only" href="#form-col">Skip to the form</a>
+
+<header class="site screen-only">
+  <div class="site-in">
+    <img src="img/logo.png" alt="" width="44" height="44">
+    <div>
+      <div class="wordmark"><span>Shadov</span><span class="g">Mentor</span></div>
+      <h1>End-of-rotation letter writer</h1>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="requestBanner" class="banner screen-only" role="region" aria-label="Review request" hidden>
+    <p class="banner-title" id="bannerTitle"></p>
+    <p>Thank you for mentoring with us. We filled in what we know about the rotation. Check the details, rate a few areas, add your remarks, and the letter writes itself. Then print or save it as a PDF and email it to us and to the student.</p>
+  </section>
+
+  <section class="privacy screen-only" aria-label="Privacy">
+    <strong>Private by design.</strong> Everything you type stays in this browser tab. There is no server, no account, and nothing is sent anywhere until you choose to email the PDF yourself.
+  </section>
+
+  <div class="layout">
+    <div class="form-col screen-only" id="form-col" tabindex="-1">
+      <form id="form" autocomplete="off" novalidate>
+
+        <fieldset>
+          <legend>1. About you</legend>
+          <div class="grid2">
+            <div class="field"><label for="mentorName">Your name <span class="req">required</span></label><input id="mentorName" type="text" autocomplete="name"></div>
+            <div class="field"><label for="mentorCredentials">Credentials</label><input id="mentorCredentials" type="text" placeholder="MD, PA-C, DO"></div>
+            <div class="field"><label for="mentorSpecialty">Specialty</label><input id="mentorSpecialty" type="text" placeholder="nephrology"></div>
+            <div class="field"><label for="hospital">Hospital or practice</label><input id="hospital" type="text"></div>
+            <div class="field"><label for="mentorEmail">Your email</label><input id="mentorEmail" type="email" autocomplete="email"></div>
+            <div class="field"><label for="mentorPhone">Phone <span class="opt">optional</span></label><input id="mentorPhone" type="tel" autocomplete="tel"></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>2. About the student</legend>
+          <div class="grid2">
+            <div class="field"><label for="studentName">Student name <span class="req">required</span></label><input id="studentName" type="text"></div>
+            <div class="field"><label for="studentEmail">Student email</label><input id="studentEmail" type="email"></div>
+          </div>
+          <div class="field">
+            <span class="lbl" id="pron-l">Pronouns, so the grammar is right</span>
+            <div class="pills" role="radiogroup" aria-labelledby="pron-l">
+              <label class="pill"><input type="radio" name="pronouns" value="she"><span>she / her</span></label>
+              <label class="pill"><input type="radio" name="pronouns" value="he"><span>he / him</span></label>
+              <label class="pill"><input type="radio" name="pronouns" value="they" checked><span>they / them</span></label>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>3. The rotation</legend>
+          <div class="grid2">
+            <div class="field"><label for="rotationType">Type</label>
+              <select id="rotationType"><option value="shadowing">Shadowing</option><option value="observership">Observership</option><option value="clinical rotation">Clinical rotation</option></select></div>
+            <div class="field"><label for="rotationSpecialty">Specialty of the rotation</label><input id="rotationSpecialty" type="text" placeholder="same as yours if blank"></div>
+            <div class="field"><label for="startDate">Start date</label><input id="startDate" type="date"></div>
+            <div class="field"><label for="endDate">End date</label><input id="endDate" type="date"></div>
+            <div class="field"><label for="hours">Approximate hours</label><input id="hours" type="number" min="1" max="1000" inputmode="numeric"></div>
+          </div>
+          <div class="check"><label><input id="handsOn" type="checkbox"> The student also took part in hands-on tasks under my supervision</label>
+            <p class="hint">Leave this unchecked for shadowing and observerships. The letter will say plainly that the student observed and did not provide patient care. Committees trust letters that do not overclaim.</p></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>4. The letter</legend>
+          <div class="grid2">
+            <div class="field"><label for="purpose">Written for</label>
+              <select id="purpose"><option value="medical school">Medical school</option><option value="PA school">PA school</option><option value="residency">Residency</option><option value="general" selected>General</option></select></div>
+            <div class="field"><label for="addressee">Addressed to</label><input id="addressee" type="text" value="To the Admissions Committee"></div>
+            <div class="field"><label for="letterDate">Letter date</label><input id="letterDate" type="date"></div>
+          </div>
+        </fieldset>
+
+        <fieldset id="ratingSet">
+          <legend>5. Ratings</legend>
+          <p class="hint">1 Needs improvement &middot; 2 Fair &middot; 3 Good &middot; 4 Very good &middot; 5 Outstanding. Choose "Not observed" or leave an area blank and it stays out of the letter. The letter leads with your strongest areas and does not list every score.</p>
+          <div id="ratings"></div>
+          <button type="button" class="btn ghost" id="addCustom">+ Add your own indicator</button>
+        </fieldset>
+
+        <fieldset>
+          <legend>6. Overall recommendation</legend>
+          <div class="pills wrap-pills" role="radiogroup" aria-label="Overall recommendation">
+            <label class="pill"><input type="radio" name="level" value="1"><span>With reservations</span></label>
+            <label class="pill"><input type="radio" name="level" value="2"><span>Recommend</span></label>
+            <label class="pill"><input type="radio" name="level" value="3"><span>Strongly recommend</span></label>
+            <label class="pill"><input type="radio" name="level" value="4"><span>Highest recommendation</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>7. In your own words</legend>
+          <p class="hint">These are the heart of the letter. Write a sentence or two each, with something specific: what the student did, asked, or noticed. Your wording is kept, with only light cleanup.</p>
+          <div class="field"><label for="rem1">Remark 1 <span class="req">required</span></label><textarea id="rem1" rows="3" placeholder="e.g. She asked to sit in on dialysis rounds on her own time and came back with questions I had to look up."></textarea></div>
+          <div class="field"><label for="rem2">Remark 2 <span class="req">required</span></label><textarea id="rem2" rows="3" placeholder="e.g. Patients with kidney disease are often anxious, and he was good at sitting with them instead of rushing."></textarea></div>
+          <div class="field"><label for="rem3">Remark 3 <span class="opt">optional</span></label><textarea id="rem3" rows="2"></textarea></div>
+          <details class="more">
+            <summary>Optional details that make a letter stronger</summary>
+            <div class="field"><label for="moment">One moment that stood out</label><textarea id="moment" rows="2" placeholder="A specific scene, in a sentence or two."></textarea></div>
+            <div class="field"><label for="comparison">How the student compares with others you have supervised</label>
+              <input id="comparison" type="text" list="cmpList" placeholder="e.g. top 5%">
+              <datalist id="cmpList"><option value="top 1%"></option><option value="top 5%"></option><option value="top 10%"></option><option value="top 25%"></option><option value="above average"></option><option value="among the best"></option></datalist></div>
+            <div class="field"><label for="thrive">What setting or role they would thrive in</label><input id="thrive" type="text" placeholder="e.g. a busy outpatient clinic with long-term patients"></div>
+          </details>
+        </fieldset>
+
+        <fieldset>
+          <legend>8. Printing</legend>
+          <div class="pills wrap-pills" role="radiogroup" aria-label="Print layout">
+            <label class="pill"><input type="radio" name="layout" value="sm" checked><span>ShadovMentor letterhead</span></label>
+            <label class="pill"><input type="radio" name="layout" value="own"><span>My own letterhead</span></label>
+          </div>
+          <div id="ownControls" hidden>
+            <div class="grid2">
+              <div class="field"><label for="topMargin">Blank top margin (inches)</label><input id="topMargin" type="number" min="0" max="4" step="0.1" value="1.6"></div>
+              <div class="field"><label for="logoFile">Logo (optional)</label><input id="logoFile" type="file" accept="image/*"></div>
+            </div>
+            <p class="hint">Printing on paper that already has your letterhead? Leave the margin tall enough to clear it and skip the logo. Printing on plain paper? Set the margin to about 0.5 and add your logo. The logo is read in this browser only.</p>
+          </div>
+          <label class="keep"><input id="keepDraft" type="checkbox"> Keep a draft on this device so a refresh does not lose it</label>
+          <p class="hint">Off by default, because student details are private. Leave it off on shared computers.</p>
+        </fieldset>
+
+        <div class="actions">
+          <button type="button" class="btn ghost" id="clearAll">Clear everything</button>
+          <button type="button" class="btn ghost" id="demo">Fill sample data</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="preview-col" id="preview-col">
+      <div class="controls screen-only">
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+        <div class="pills" role="radiogroup" aria-label="Preview layout">
+          <label class="pill small"><input type="radio" name="layout2" value="sm" checked><span>ShadovMentor letterhead</span></label>
+          <label class="pill small"><input type="radio" name="layout2" value="own"><span>My own letterhead</span></label>
+        </div>
+        <p class="hint" id="editHint">This is a live preview. Click into the letter and edit the wording directly. The signature block comes from your details above.</p>
+        <div class="btnrow">
+          <button type="button" class="btn primary" id="printSm">Print / Save as PDF: ShadovMentor letterhead</button>
+          <button type="button" class="btn primary alt" id="printOwn">Print / Save as PDF: my letterhead</button>
+        </div>
+        <div class="btnrow">
+          <button type="button" class="btn" id="mailBtn">Email to ShadovMentor and student</button>
+          <button type="button" class="btn ghost" id="regen" hidden>Regenerate from the form (replaces my edits)</button>
+        </div>
+        <p class="hint">Browsers cannot attach files automatically. Save the letter as a PDF first (choose "Save as PDF" in the print window), then attach it to the email that opens. Statements drawn from your ratings are general; edit anything that does not match what you saw.</p>
+      </div>
+
+      <div id="pageWrap" class="page-wrap">
+        <article id="page" class="page layout-sm" aria-label="Letter preview">
+          <header class="lh-sm">
+            <div class="brand">
+              <img src="img/logo.png" alt="" width="64" height="64">
+              <div>
+                <div class="wordmark big"><span>Shadov</span><span class="g">Mentor</span></div>
+                <div class="tag">LEARN. SHADOW. GROW.</div>
+              </div>
+            </div>
+            <div class="contact">shadovmentor.com<br>admin@shadovmentor.com</div>
+          </header>
+          <div class="own-top"><img id="ownLogo" alt="" hidden></div>
+          <div class="date" id="pDate"></div>
+          <div class="re" id="pRe"></div>
+          <div class="body" id="letterBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Letter text, editable" spellcheck="true"></div>
+          <div class="sig" id="sig"></div>
+          <footer class="lh-foot">Mentor letter issued through the ShadovMentor program</footer>
+        </article>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot screen-only">
+  <p>ShadovMentor &middot; <a href="https://shadovmentor.com">shadovmentor.com</a> &middot; <a href="mailto:admin@shadovmentor.com">admin@shadovmentor.com</a></p>
+  <p><a href="request.html">Staff: create a review request</a></p>
+</footer>
+
+<script src="js/letter.js"></script>
+<script src="js/common.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
