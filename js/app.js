@@ -35,8 +35,11 @@
     L.AREAS.forEach(function (a) {
       var fs = document.createElement('fieldset');
       fs.className = 'rating'; fs.dataset.id = a.id;
-      fs.innerHTML = '<legend>' + a.label + '</legend><div class="rate-opts">' + pills('rate-' + a.id, true) + '<span class="rate-read" aria-hidden="true"></span></div>';
+      fs.innerHTML = '<legend>' + a.label + '</legend>' + (a.note ? '<p class="hint rate-note">' + a.note + '</p>' : '') +
+        '<div class="rate-opts">' + pills('rate-' + a.id, true) + '<span class="rate-read" aria-hidden="true"></span></div>';
+      if (a.defaultNo) fs.dataset.defaultNo = '1';
       host.appendChild(fs); wireReadout(fs);
+      if (a.defaultNo) { var no = fs.querySelector('input[value="no"]'); no.checked = true; no.defaultChecked = true; fs.dispatchEvent(new Event('change')); }
     });
   }
   function addCustom(name, score) {
@@ -87,6 +90,7 @@
       var v = st.ratings && st.ratings[fs.dataset.id];
       fs.querySelectorAll('input').forEach(function (i) { i.checked = false; });
       if (v) { var r = fs.querySelector('input[value="' + v + '"]'); if (r) r.checked = true; }
+      else if (fs.dataset.defaultNo) { var d = fs.querySelector('input[value="no"]'); if (d) d.checked = true; }
       fs.dispatchEvent(new Event('change'));
     });
     document.querySelectorAll('#ratings fieldset.custom').forEach(function (fs) { fs.remove(); });

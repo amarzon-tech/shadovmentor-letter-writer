@@ -160,3 +160,5 @@ details.more summary{cursor:pointer;font-weight:600;color:var(--navy)}
   .page.blocked .body,.page.blocked .re{visibility:visible}
 }
 .page.blocked .sig{visibility:hidden}
+
+.rate-note{margin:.1rem 0 .35rem;font-style:italic;color:#7a4b00}

@@ -95,12 +95,29 @@
       s4: ['{N} {was} professional with patients and staff throughout.', '{N} conducted {self} well in a clinical setting.'],
       s3: ['{N}\'s conduct was appropriate and respectful.'],
       s2: ['{N} {was} still learning the norms of a clinical setting.'] },
-    { id: 'communication', short: 'communication', label: 'Communication with patients and staff', kw: /communicat|spoke|listen|explain|talk|rapport/i,
-      s5: ['{N} communicated clearly with patients and staff, and people responded well to {o}.',
-           'Patients and staff liked talking with {N}, and {s} listened as well as {s} spoke.'],
-      s4: ['{N} communicated clearly and courteously with patients and staff.', '{N} {was} easy to talk to, for patients and for the staff.'],
-      s3: ['{N} communicated adequately with patients and staff.'],
-      s2: ['{N}\'s communication with patients and staff was still developing.'] },
+    { id: 'communication', short: 'interaction with staff', label: 'Interaction with staff and the care team', kw: /staff|nurse|team|colleague|coworker|medical assistant|front desk/i,
+      s5: ['{N} worked easily with the nurses and staff, and {was} respectful with everyone on the care team.',
+           '{N} got along well with the staff and asked good questions at the right moments.',
+           '{N} {was} respectful and considerate with the nurses, the front desk and the rest of the care team, and the staff enjoyed having {o} around.'],
+      s4: ['{N} {was} respectful with the nurses and staff and fit in well with the care team.',
+           '{N} interacted well with the staff and asked good questions at appropriate moments.',
+           '{N} {was} courteous with everyone on the care team and easy for the staff to have around.'],
+      s3: ['{N} {was} courteous with the staff and the care team.', '{N} got along with the staff.'],
+      s2: ['{N} {was} still getting comfortable interacting with the staff and the care team.'] },
+    { id: 'patients', short: 'manner around patients and families', label: 'Interaction with patients and families', defaultNo: true,
+      note: 'Only if it applies - most shadowing students observe only.', kw: /patient|famil/i,
+      // Observe-only wording: respectful presence, no claim of interacting with or caring for patients.
+      s5: ['{N} {was} respectful and attentive around patients and families, and seemed to understand when to stay quiet.',
+           'Around patients and families, {N} {was} respectful, attentive and considerate of patient privacy.'],
+      s4: ['{N} {was} respectful and attentive around patients and families.', '{N} {was} considerate and quiet around patients and families.'],
+      s3: ['{N} {was} respectful around patients and families.'],
+      s2: ['{N} {was} still learning how to carry {self} around patients and families.'],
+      // Used only when the mentor ticks the hands-on box.
+      h5: ['{N} interacted with patients and families with warmth and respect, and listened carefully.',
+           'Patients and families responded well to {N}, who were treated with kindness and respect.'],
+      h4: ['{N} interacted respectfully and kindly with patients and families.', '{N} {was} kind and attentive in {p} interactions with patients and families.'],
+      h3: ['{N} interacted appropriately with patients and families.'],
+      h2: ['{N} {was} still developing comfort in interactions with patients and families.'] },
     { id: 'curiosity', short: 'curiosity', label: 'Curiosity and initiative', kw: /curio|question|initiative|asked|eager|interest|engaged/i,
       s5: ['{N} {was} curious without being prompted and used every opening to learn something.',
            '{N} showed real initiative: {s} asked questions and asked to see more, rather than waiting to be shown.'],
@@ -120,6 +137,12 @@
       s3: ['{N} {was} courteous with patients.'],
       s2: ['{N} {was} still developing comfort at the bedside.'] }
   ];
+
+  // Sentence set for a score; areas with a hands-on variant (h5..h2) use it only when hands-on is ticked.
+  function sentencesFor(a, v, handsOn) {
+    if (handsOn && a['h' + v]) return a['h' + v];
+    return v >= 5 ? a.s5 : v === 4 ? a.s4 : v === 3 ? a.s3 : a.s2;
+  }
 
   function customSentences(name) {
     var n = String(name).trim().toLowerCase();
@@ -217,14 +240,14 @@
     if (chosen.length < 2) chosen = cands.filter(function (c) { return c.v >= 3; }).slice(0, Math.min(2, maxStrengths));
     var sents = [];
     chosen.forEach(function (c, i) {
-      var arr = c.v === 5 ? c.a.s5 : c.v === 4 ? c.a.s4 : c.a.s3;
+      var arr = sentencesFor(c.a, c.v, o.handsOn);
       var s = pick(arr, seed, 'area-' + c.a.id);
       if (i === 1) s = s.replace(/^\{N\}'s /, '{P} ').replace(/^\{N\} /, '{S} ');
       sents.push(s);
     });
     var lows = cands.filter(function (c) { return c.v <= 2; }).sort(function (x, y) { return x.v - y.v || x.order - y.order; });
     if (lows.length && sents.length) {
-      var ls = pick(lows[0].a.s2, seed, 'low');
+      var ls = pick(sentencesFor(lows[0].a, 2, o.handsOn), seed, 'low');
       var lead = pick(['That said, ', 'One area to watch: ', 'I would add that '], seed, 'lowlead');
       sents.push(lead + (/^\{N\}/.test(ls) ? ls : lowerFirst(ls)));
     }
