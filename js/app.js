@@ -142,12 +142,10 @@
     wrap.style.height = Math.round(1054 * sc) + 'px';
   }
   function applyLayout() {
-    var lay = radio('layout') || 'sm';
-    page.className = 'page layout-' + lay;
-    $('ownControls').hidden = lay !== 'own';
-    document.querySelectorAll('input[name="layout2"]').forEach(function (r) { r.checked = r.value === lay; });
+    // Only the mentor's own letterhead layout remains (the ShadovMentor letterhead option was removed).
+    page.className = 'page layout-own';
     var m = parseFloat($('topMargin').value);
-    page.style.paddingTop = lay === 'own' ? (isNaN(m) ? 1.6 : Math.max(0, Math.min(4, m))) + 'in' : '';
+    page.style.paddingTop = (isNaN(m) ? 1.6 : Math.max(0, Math.min(4, m))) + 'in';
   }
 
   function checkRemarkPronouns(st) {
@@ -168,7 +166,7 @@
     page.classList.toggle('blocked', blocked);
     $('needPron').hidden = !blocked;
     $('pronounBox').classList.toggle('missing', blocked);
-    ['printSm', 'printOwn', 'mailMe', 'mailBtn'].forEach(function (id) { $(id).setAttribute('aria-disabled', blocked ? 'true' : 'false'); $(id).classList.toggle('is-disabled', blocked); });
+    ['printOwn', 'mailMe', 'mailBtn'].forEach(function (id) { $(id).setAttribute('aria-disabled', blocked ? 'true' : 'false'); $(id).classList.toggle('is-disabled', blocked); });
   }
   function requirePronouns() {
     if (pronounsChosen()) return true;
@@ -221,14 +219,14 @@
   function saveDraft() {
     try {
       if (!$('keepDraft').checked) { localStorage.removeItem(STORE); return; }
-      localStorage.setItem(STORE, JSON.stringify({ st: getState(), layout: radio('layout'), sig: sig, dirty: dirty, body: dirty ? Array.prototype.map.call(bodyEl.children, function (p) { return p.textContent; }) : null, keep: true }));
+      localStorage.setItem(STORE, JSON.stringify({ st: getState(), layout: 'own', sig: sig, dirty: dirty, body: dirty ? Array.prototype.map.call(bodyEl.children, function (p) { return p.textContent; }) : null, keep: true }));
     } catch (e) { /* storage may be blocked */ }
   }
   function loadDraft() {
     try {
       var d = JSON.parse(localStorage.getItem(STORE) || 'null');
       if (!d || !d.keep) return false;
-      $('keepDraft').checked = true; setState(d.st); if (d.layout) setRadio('layout', d.layout);
+      $('keepDraft').checked = true; setState(d.st);
       if (d.sig && typeof d.sig === 'object') { sig.mode = /^(none|typed|drawn)$/.test(d.sig.mode) ? d.sig.mode : 'none'; sig.typed = String(d.sig.typed || ''); sig.drawn = /^data:image\/png;base64,/.test(d.sig.drawn || '') ? d.sig.drawn : ''; setRadio('sigMode', sig.mode); $('typedSig').value = sig.typed; if (sig.drawn) redrawPad(sig.drawn); }
       if (d.dirty && d.body) { dirty = true; bodyEl.innerHTML = ''; d.body.forEach(function (t) { var p = document.createElement('p'); p.textContent = t; bodyEl.appendChild(p); }); }
       return true;
@@ -317,7 +315,7 @@
   }
   function printAs(lay) {
     if (!requirePronouns()) return;
-    setRadio('layout', lay); refresh();
+    refresh();
     var t = document.title; document.title = 'Letter - ' + ($('studentName').value || 'student').replace(/[^\w\- ]+/g, '');
     window.print(); setTimeout(function () { document.title = t; }, 500);
   }
@@ -477,17 +475,15 @@
   } else if (loc.extras.demo) {
     var dn = Math.max(0, Math.min(DEMOS.length - 1, (+loc.extras.demo || 1) - 1)); setState(DEMOS[dn]);
   } else { loadDraft(); }
-  if (loc.extras.layout === 'own') { setRadio('layout', 'own'); if (loc.extras.margin) $('topMargin').value = loc.extras.margin; }
+  if (loc.extras.margin) $('topMargin').value = loc.extras.margin;
 
   $('form').addEventListener('input', schedule);
   $('form').addEventListener('change', schedule);
   $('form').addEventListener('submit', function (e) { e.preventDefault(); });
   $('addCustom').addEventListener('click', function () { var f = addCustom(); f.querySelector('.cname').focus(); schedule(); });
-  document.querySelectorAll('input[name="layout2"]').forEach(function (r) { r.addEventListener('change', function () { setRadio('layout', r.value); refresh(); }); });
   bodyEl.addEventListener('input', function () { dirty = true; refresh(); });
   bodyEl.addEventListener('paste', function (e) { e.preventDefault(); var t = (e.clipboardData || window.clipboardData).getData('text'); document.execCommand('insertText', false, t); });
   $('regen').addEventListener('click', function () { dirty = false; refresh(); });
-  $('printSm').addEventListener('click', function () { printAs('sm'); });
   $('printOwn').addEventListener('click', function () { printAs('own'); });
   $('mailBtn').addEventListener('click', mailto);
   $('mailMe').addEventListener('click', mailSelf);

@@ -148,11 +148,7 @@
 
         <fieldset>
           <legend>9. Printing</legend>
-          <div class="pills wrap-pills" role="radiogroup" aria-label="Print layout">
-            <label class="pill"><input type="radio" name="layout" value="sm" checked><span>ShadovMentor letterhead</span></label>
-            <label class="pill"><input type="radio" name="layout" value="own"><span>My own letterhead</span></label>
-          </div>
-          <div id="ownControls" hidden>
+          <div id="ownControls">
             <div class="grid2">
               <div class="field"><label for="topMargin">Blank top margin (inches)</label><input id="topMargin" type="number" min="0" max="4" step="0.1" value="1.6"></div>
               <div class="field"><label for="logoFile">Logo (optional)</label><input id="logoFile" type="file" accept="image/*"></div>
@@ -173,14 +169,9 @@
     <div class="preview-col" id="preview-col">
       <div class="controls screen-only">
         <div class="status" id="status" role="status" aria-live="polite"></div>
-        <div class="pills" role="radiogroup" aria-label="Preview layout">
-          <label class="pill small"><input type="radio" name="layout2" value="sm" checked><span>ShadovMentor letterhead</span></label>
-          <label class="pill small"><input type="radio" name="layout2" value="own"><span>My own letterhead</span></label>
-        </div>
         <p class="hint" id="editHint">This is a live preview. Click into the letter and edit the wording directly. The signature block comes from your details above.</p>
         <div class="btnrow">
-          <button type="button" class="btn primary" id="printSm">Print / Save as PDF: ShadovMentor letterhead</button>
-          <button type="button" class="btn primary alt" id="printOwn">Print / Save as PDF: my letterhead</button>
+          <button type="button" class="btn primary" id="printOwn">Print / Save as PDF</button>
         </div>
         <p class="tip" id="printTip"><strong>Before saving:</strong> in the print dialog, turn off "Headers and footers" so the web address, date and page numbers are not printed on the letter.</p>
         <div class="send-steps">
@@ -196,17 +187,7 @@
       </div>
 
       <div id="pageWrap" class="page-wrap">
-        <article id="page" class="page layout-sm" aria-label="Letter preview">
-          <header class="lh-sm">
-            <div class="brand">
-              <img src="img/logo.png" alt="" width="64" height="64">
-              <div>
-                <div class="wordmark big"><span>Shadov</span><span class="g">Mentor</span></div>
-                <div class="tag">LEARN. SHADOW. GROW.</div>
-              </div>
-            </div>
-            <div class="contact">shadovmentor.com<br>admin@shadovmentor.com</div>
-          </header>
+        <article id="page" class="page layout-own" aria-label="Letter preview">
           <div class="own-top"><img id="ownLogo" alt="" hidden></div>
           <div class="date" id="pDate"></div>
           <div class="re" id="pRe"></div>
@@ -216,7 +197,6 @@
             <p><strong>Choose the student's pronouns</strong></p>
             <p>Pick He/him, She/her or They/them at the top of the form. The letter will appear here.</p>
           </div>
-          <footer class="lh-foot">Mentor letter issued through the ShadovMentor program</footer>
         </article>
       </div>
     </div>
